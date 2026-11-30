@@ -49,7 +49,7 @@ export function DeskDashboard({ navigate }: { navigate: (s: string) => void }) {
 
   return (
     <>
-      <PageHeader title="원무 대시보드" description={`${todayLabel()} · 오늘의 예약 및 접수 현황입니다.`} />
+      <PageHeader title="온케어 원무 직원화면" description={`${todayLabel()} · 오늘의 예약 및 접수 현황입니다.`} />
       <div className="stats-grid four">
         <StatCard
           label="오늘 예약 수"

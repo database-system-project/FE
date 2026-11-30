@@ -22,7 +22,7 @@ export function CashierHome({ navigate }: { navigate: (s: string) => void }) {
   return (
     <>
       <PageHeader
-        title="수납 대시보드"
+        title="온케어 수납 담당자화면"
         description="진료 완료 환자의 결제를 처리하고 문서를 발급합니다."
         actions={
           <Button variant="outline" onClick={() => void reload()}>

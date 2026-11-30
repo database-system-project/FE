@@ -34,7 +34,7 @@ export function AdminHome({ navigate }: { navigate: (s: string) => void }) {
 
   return (
     <>
-      <PageHeader title="관리자 대시보드" description="병원 운영 기준정보와 사용자 권한을 관리합니다." />
+      <PageHeader title="온케어 관리자화면" description="병원 운영 기준정보와 사용자 권한을 관리합니다." />
       {error && <p className="form-error">{error}</p>}
       <div className="admin-summary">
         {cards.map((c) => (
