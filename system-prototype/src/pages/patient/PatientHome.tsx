@@ -2,7 +2,6 @@ import { Icon } from "../../components/Icon";
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { PageHeader } from "../../components/PageHeader";
-import { useAuth } from "../../auth/AuthContext";
 import { patientApi } from "../../api/patient";
 import { useApi } from "../../api/useApi";
 import { dateKey, formatDate, formatTime } from "../../utils/format";
@@ -12,7 +11,6 @@ import { activePrescriptions, historySelection, loadHistory } from "./history";
 const WEEKDAY = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
 
 export function PatientHome({ navigate }: { navigate: (s: string) => void }) {
-  const { user } = useAuth();
   const upcoming = useApi(() => patientApi.appointments({ period: "UPCOMING" }), []);
   // 목록은 최신순(내림차순)이라 가장 가까운 예약은 맨 뒤
   const items = upcoming.data?.items ?? [];
@@ -23,7 +21,7 @@ export function PatientHome({ navigate }: { navigate: (s: string) => void }) {
   return (
     <>
       <PageHeader
-        title={`안녕하세요, ${user?.name ?? ""}님`}
+        title="온케어 환자화면"
         description="오늘도 건강한 하루 보내세요. 예정된 진료 일정을 확인해 주세요."
       />
       <div className="patient-hero">

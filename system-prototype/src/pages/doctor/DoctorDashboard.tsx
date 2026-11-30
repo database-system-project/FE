@@ -63,7 +63,7 @@ export function DoctorDashboard({ navigate }: { navigate: (s: string) => void })
 
   return (
     <>
-      <PageHeader title="진료 대시보드" description={header} />
+      <PageHeader title="온케어 의사화면" description={header} />
       <div className="stats-grid three">
         <StatCard label="오늘 진료 환자" value={`${total}명`} helper="접수 기준" icon="calendar" />
         <StatCard
