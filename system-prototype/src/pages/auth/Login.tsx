@@ -22,6 +22,7 @@ export function Login({ navigate }: { navigate: (s: string) => void }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [slow, setSlow] = useState(false);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -31,6 +32,7 @@ export function Login({ navigate }: { navigate: (s: string) => void }) {
     }
     setError("");
     setLoading(true);
+    const slowTimer = window.setTimeout(() => setSlow(true), 5_000);
     try {
       // 성공하면 AuthContext가 역할을 저장하고, App이 역할별 첫 화면으로 이동한다.
       await login(loginId.trim(), password);
@@ -42,6 +44,9 @@ export function Login({ navigate }: { navigate: (s: string) => void }) {
       } else {
         setError("로그인 중 문제가 발생했습니다.");
       }
+    } finally {
+      window.clearTimeout(slowTimer);
+      setSlow(false);
       setLoading(false);
     }
   };
@@ -110,6 +115,11 @@ export function Login({ navigate }: { navigate: (s: string) => void }) {
           {error && (
             <p className="form-error" role="alert">
               {error}
+            </p>
+          )}
+          {slow && (
+            <p className="login-intro" role="status">
+              서버가 처음 시작되는 경우 몇 분 걸릴 수 있어요. 잠시만 기다려 주세요.
             </p>
           )}
           <Button className="login-submit" disabled={loading}>

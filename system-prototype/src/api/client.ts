@@ -30,6 +30,7 @@ type RequestOptions = {
   query?: Query;
   /** 로그인·회원가입처럼 토큰 없이 부르는 API는 false */
   auth?: boolean;
+  timeoutMs?: number;
 };
 
 function buildUrl(path: string, query?: Query) {
@@ -45,7 +46,7 @@ function buildUrl(path: string, query?: Query) {
 
 /** 모든 API 호출이 거치는 함수. 토큰을 붙이고, 오류 응답을 ApiError로 바꾼다. */
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = "GET", body, query, auth = true } = options;
+  const { method = "GET", body, query, auth = true, timeoutMs } = options;
   const headers: Record<string, string> = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (auth) {
@@ -53,18 +54,26 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     if (session) headers.Authorization = `Bearer ${session.accessToken}`;
   }
 
+  const controller = timeoutMs === undefined ? undefined : new AbortController();
+  const timeout = controller && setTimeout(() => controller.abort(), timeoutMs);
   let res: Response;
+  let text: string;
   try {
     res = await fetch(buildUrl(path, query), {
       method,
       headers,
+      signal: controller?.signal,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
+    text = await res.text();
   } catch {
-    throw new ApiError(0, "NETWORK_ERROR", "서버에 연결할 수 없습니다. 백엔드가 켜져 있는지 확인해 주세요.");
+    if (controller?.signal.aborted) {
+      throw new ApiError(0, "REQUEST_TIMEOUT", "서버 응답이 늦어지고 있습니다. 잠시 후 다시 시도해 주세요.");
+    }
+    throw new ApiError(0, "NETWORK_ERROR", "서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.");
+  } finally {
+    clearTimeout(timeout);
   }
-
-  const text = await res.text();
   let data: unknown = null;
   if (text) {
     try {
